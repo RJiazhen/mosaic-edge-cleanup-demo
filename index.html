@@ -10,7 +10,8 @@
       <small>CANVAS 2D　/　轮廓实验</small>
       <h1>把伸出去的裁掉，把缺的补回来</h1>
       <p>
-        看右上角的叶尖和左下角的细梗。四幅图共用同一张透明原图，棋盘格表示透明。点一下任意位置，比较同一点的透明度。
+        看右上角的叶尖和左下角的细梗。四幅图共用同一张透明原图，棋盘格表示透明。点一下任意位置，比较同一点的透明度。放大后，03
+        / 04 会逐渐露出未经裁边的方角。
       </p>
       <div class="controls">
         <label>
@@ -23,33 +24,51 @@
           <input id="opacity" type="range" min="0" max="100" value="72" />
           <output id="pct"></output>
         </label>
+        <label>
+          缩放
+          <input id="zoom" type="range" min="1" max="4" step="0.1" value="1" />
+          <output id="zoomOut"></output>
+        </label>
         <button id="reset" type="button">恢复默认</button>
       </div>
       <article>
         <figure>
           <b>01　原图</b>　<code>artwork</code>
-          <canvas width="800" height="440"></canvas>
+          <div class="canvas-frame">
+            <canvas width="800" height="440"></canvas>
+          </div>
           <figcaption>原图的 Alpha 通道记录了叶缘、尖端和细梗的形状。</figcaption>
         </figure>
         <figure>
           <b>02　方格拼图</b>　<code>blocks</code>
-          <canvas width="800" height="440"></canvas>
+          <div class="canvas-frame">
+            <canvas width="800" height="440"></canvas>
+          </div>
           <figcaption>只在格子中心落入叶片时填色。方角会伸出去，细梗容易漏掉。</figcaption>
         </figure>
         <figure>
           <b>03　只裁边</b>　<code>destination-in</code>
-          <canvas width="800" height="440"></canvas>
-          <figcaption>先画方格，再用原图裁剪。轮廓外干净了，但缺口仍然透明。</figcaption>
+          <div class="canvas-frame">
+            <canvas width="800" height="440"></canvas>
+          </div>
+          <figcaption>
+            先画方格，再用原图裁剪。1.0× 时轮廓外干净；放大后逐渐露出未裁切的方角。
+          </figcaption>
         </figure>
         <figure>
           <b>04　补缺并裁边</b>　<code>source-atop</code>
-          <canvas width="800" height="440"></canvas>
-          <figcaption>先画原图，再叠色块。空缺处露出原图，外轮廓始终和原图一致。</figcaption>
+          <div class="canvas-frame">
+            <canvas width="800" height="440"></canvas>
+          </div>
+          <figcaption>
+            先画原图，再叠色块。1.0× 时外轮廓与原图一致；放大后过渡到未裁边的方格拼图。
+          </figcaption>
         </figure>
       </article>
       <div id="readout" aria-live="polite"></div>
       <p>
-        把色块不透明度调到 100%。有方格的地方完全显示色块，缺口仍由原图补齐。调到 0% 就能对照原图。
+        把色块不透明度调到 100%。有方格的地方完全显示色块，缺口仍由原图补齐。调到 0%
+        就能对照原图。滚轮或「缩放」滑块可同步放大四幅图。
       </p>
     </main>
     <script type="module" src="/src/main.ts"></script>

@@ -35,13 +35,26 @@ export const drawBlocks = (
 }
 
 /**
+ * Maps zoom scale to how much of the raw un-clipped mosaic is revealed (0–1).
+ * At 1.0× the edge-cleaned composite is fully visible; at max zoom only raw tiles show.
+ */
+export const rawRevealFromZoom = (zoom: number, maxZoom: number, minZoom = 1): number => {
+  if (maxZoom <= minZoom) {
+    return 0
+  }
+  return Math.min(1, Math.max(0, (zoom - minZoom) / (maxZoom - minZoom)))
+}
+
+/**
  * Clips the mosaic against the artwork with `destination-in`.
  * Removes protruding corners but leaves transparent gaps where no tile landed.
+ * When `rawReveal` > 0, crossfades toward the un-clipped `blocks` mosaic.
  */
 export const drawClipped = (
   clipped: CanvasRenderingContext2D,
   blocksCanvas: HTMLCanvasElement,
   artCanvas: HTMLCanvasElement,
+  rawReveal = 0,
 ): void => {
   clipped.save()
   clipped.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
@@ -49,23 +62,43 @@ export const drawClipped = (
   clipped.globalCompositeOperation = 'destination-in'
   clipped.drawImage(artCanvas, 0, 0)
   clipped.restore()
+
+  if (rawReveal <= 0) {
+    return
+  }
+
+  clipped.save()
+  clipped.globalAlpha = rawReveal
+  clipped.drawImage(blocksCanvas, 0, 0)
+  clipped.restore()
 }
 
 /**
  * Composites tiles over the artwork with `source-atop`.
  * Gaps show the original artwork; the outer silhouette matches the artwork alpha.
+ * When `rawReveal` > 0, crossfades toward the un-clipped `blocks` mosaic.
  */
 export const drawFilled = (
   filled: CanvasRenderingContext2D,
   artCanvas: HTMLCanvasElement,
   blocksCanvas: HTMLCanvasElement,
   opacityPercent: number,
+  rawReveal = 0,
 ): void => {
   filled.save()
   filled.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
   filled.drawImage(artCanvas, 0, 0)
   filled.globalCompositeOperation = 'source-atop'
   filled.globalAlpha = opacityPercent / 100
+  filled.drawImage(blocksCanvas, 0, 0)
+  filled.restore()
+
+  if (rawReveal <= 0) {
+    return
+  }
+
+  filled.save()
+  filled.globalAlpha = rawReveal
   filled.drawImage(blocksCanvas, 0, 0)
   filled.restore()
 }

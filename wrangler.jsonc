@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mosaic-edge-cleanup-demo",
+  // Keep in sync with today's deploy baseline for this project.
+  "compatibility_date": "2026-12-24",
+  // Serve the Vite production build as Workers Static Assets (no Worker script).
+  "assets": {
+    "directory": "./dist",
+  },
+  "observability": {
+    "enabled": true,
+  },
+}

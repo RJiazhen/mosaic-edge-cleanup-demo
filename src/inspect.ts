@@ -1,18 +1,4 @@
 /**
- * Writes the alpha readout for the given point across all four canvases.
- */
-export const updateReadout = (
-  readout: HTMLElement,
-  contexts: CanvasRenderingContext2D[],
-  point: readonly [number, number],
-): void => {
-  const [x, y] = point
-  const values = contexts.map((ctx) => ctx.getImageData(x, y, 1, 1).data[3])
-  readout.textContent =
-    `坐标 (${x}, ${y})　Alpha（0 到 255）　原图 ${values[0]}　方格 ${values[1]}　只裁边 ${values[2]}　补缺并裁边 ${values[3]}`
-}
-
-/**
  * Maps a mouse click on a displayed canvas to bitmap coordinates.
  */
 export const pointerToCanvasPoint = (

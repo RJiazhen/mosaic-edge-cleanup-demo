@@ -117,12 +117,6 @@ figcaption {
   color: #425b51;
 }
 
-#readout {
-  font-size: 14px;
-  padding: 12px 0;
-  min-height: 46px;
-}
-
 @media (max-width: 650px) {
   article {
     grid-template-columns: 1fr;

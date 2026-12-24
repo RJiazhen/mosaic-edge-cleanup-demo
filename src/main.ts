@@ -9,7 +9,7 @@ import {
   MAX_ZOOM,
 } from './constants.ts'
 import { getCanvasContexts, requireElementById } from './dom.ts'
-import { pointerToCanvasPoint, updateReadout } from './inspect.ts'
+import { pointerToCanvasPoint } from './inspect.ts'
 import {
   drawBlocks,
   drawClipped,
@@ -37,18 +37,10 @@ const zoomInput = requireElementById<HTMLInputElement>('zoom')
 const pxOutput = requireElementById<HTMLOutputElement>('px')
 const zoomOutput = requireElementById<HTMLOutputElement>('zoomOut')
 const resetButton = requireElementById<HTMLButtonElement>('reset')
-const readout = requireElementById<HTMLElement>('readout')
 
 const pixels = drawArtwork(art)
 let point: [number, number] = [...DEFAULT_POINT]
 let zoom = DEFAULT_ZOOM
-
-/**
- * 刷新当前检查点的 Alpha 读数。
- */
-const inspect = (): void => {
-  updateReadout(readout, [art, blocks, clipped, filled], point)
-}
 
 /**
  * 同步缩放滑块、读数与各画布的 CSS 变换。
@@ -72,7 +64,6 @@ const draw = (): void => {
   drawBlocks(blocks, colorGrid, tileSize)
   drawClipped(clipped, blocks.canvas, art.canvas, rawReveal)
   drawFilled(filled, blocks.canvas, art.canvas, rawReveal)
-  inspect()
 }
 
 /**
@@ -103,7 +94,6 @@ const onFrameClick = (event: MouseEvent): void => {
   const canvas = canvasInFrame(frame)
   point = pointerToCanvasPoint(event, canvas, CANVAS_WIDTH, CANVAS_HEIGHT)
   applyCanvasZoom(canvases, zoom, point, CANVAS_WIDTH, CANVAS_HEIGHT)
-  inspect()
 }
 
 /**

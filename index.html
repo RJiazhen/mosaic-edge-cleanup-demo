@@ -10,7 +10,7 @@
       <small>CANVAS 2D　/　轮廓实验</small>
       <h1>把伸出去的裁掉，把缺的补回来</h1>
       <p>
-        看右上角的叶尖和左下角的细梗。四幅图共用同一张透明原图，棋盘格表示透明。点一下任意位置，比较同一点的透明度。放大后，03
+        看右上角的叶尖和左下角的细梗。四幅图共用同一张透明原图，棋盘格表示透明。点一下任意位置可设定放大中心。放大后，03
         会露出未裁边的方角；04 上原图会淡出，只留下未裁边的方格。
       </p>
       <div class="controls">
@@ -32,7 +32,7 @@
           <div class="canvas-frame">
             <canvas width="800" height="440"></canvas>
           </div>
-          <figcaption>原图的 Alpha 通道记录了叶缘、尖端和细梗的形状。</figcaption>
+          <figcaption>带有透明部分的叶缘、尖端和细梗的形状。</figcaption>
         </figure>
         <figure>
           <b>02　方格拼图</b>　<code>blocks</code>
@@ -40,7 +40,7 @@
             <canvas width="800" height="440"></canvas>
           </div>
           <figcaption>
-            格子内不透明像素过半则取平均色填格。方角会伸出去，细梗容易漏掉。
+            格子内不透明像素过半则取平均色填格。格子的边缘可能会超出原图范围，细梗容易漏掉。
           </figcaption>
         </figure>
         <figure>
@@ -49,7 +49,7 @@
             <canvas width="800" height="440"></canvas>
           </div>
           <figcaption>
-            先画方格，再用原图裁剪。1.0× 时轮廓外干净；放大后逐渐露出未裁切的方角。
+            先画方格，再用原图裁剪。1.0× 时轮廓外干净；放大时平滑过渡到未裁切的方角。
           </figcaption>
         </figure>
         <figure>
@@ -58,11 +58,10 @@
             <canvas width="800" height="440"></canvas>
           </div>
           <figcaption>
-            先画原图，再叠色块。1.0× 时空缺处露出原图、外轮廓与原图一致；放大后原图淡出，只保留未裁边的方格。
+            先画原图，再叠色块。1.0× 时空缺处露出原图、外轮廓与原图一致，从而实现去毛刺和填补缺口；放大时平滑过渡到未裁切的方角。
           </figcaption>
         </figure>
       </article>
-      <div id="readout" aria-live="polite"></div>
       <p>
         04 在 1.0× 时缺口由原图补齐；放大后原图淡出，只留未裁边的方格。滚轮或「缩放」滑块可同步放大四幅图。
       </p>

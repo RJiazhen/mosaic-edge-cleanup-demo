@@ -18,7 +18,7 @@ The app is a Vite + TypeScript SPA with no backend. Production output in `dist/`
 | `src/artwork.ts` | Procedural leaf artwork + pixel buffer for alpha sampling |
 | `src/mosaic.ts` | Tile mosaic, `destination-in` clip, and `source-atop` fill composites |
 | `src/inspect.ts` | Click → bitmap coordinate mapping and alpha readout text |
-| `wrangler.jsonc` | Workers name, compatibility date, assets directory (`./dist`) |
+| `wrangler.jsonc` | Workers name, compatibility date, assets directory (`./dist`), and an empty `previews` block for branch Preview deploys |
 
 ## Data flow
 
@@ -44,4 +44,4 @@ pnpm run build    # typecheck + Vite production build → dist/
 pnpm run deploy   # build + wrangler deploy
 ```
 
-Git-connected [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/): build command `pnpm run build`, deploy command `npx wrangler deploy` (or `pnpm exec wrangler deploy`).
+Git-connected [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/): build command `pnpm run build`, production deploy command `npx wrangler deploy` (or `pnpm exec wrangler deploy`). Non-production branches use `npx wrangler preview`, which requires the top-level `previews` block in `wrangler.jsonc`. Preview URLs are public unless Cloudflare Access is configured.

@@ -5,7 +5,7 @@ export const CANVAS_WIDTH = 800
 export const CANVAS_HEIGHT = 440
 
 /** Default tile width in pixels. */
-export const DEFAULT_TILE_SIZE = 40
+export const DEFAULT_TILE_SIZE = 8
 
 /** Default tile opacity as a percentage (0–100). */
 export const DEFAULT_OPACITY = 72

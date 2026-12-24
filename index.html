@@ -1,115 +1,57 @@
 <!doctype html>
 <html lang="zh-CN">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>拼图去毛刺实验 · 原图轮廓与方格</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;color:#18382e;background:#f5f5ee;font:16px/1.65 system-ui,sans-serif}
-main{max-width:1120px;padding:clamp(16px,4vw,44px);margin:auto}
-h1{font-size:clamp(24px,4vw,40px);letter-spacing:-.03em;margin:5px 0}
-p{margin:6px 0 16px}small{letter-spacing:.12em;color:#396951;font-weight:bold}
-.controls,label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.controls{gap:20px;background:#e5ebdf;padding:14px 18px;border-radius:12px;margin:22px 0}
-input{accent-color:#176849;max-width:30vw}output{min-width:4em;font-variant-numeric:tabular-nums}
-button{background:#174e3c;color:white;padding:6px 14px;border-radius:8px;font:inherit;border:0;cursor:pointer}
-article{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-figure{margin:0;background:white;border:1px solid #d7dfd5;border-radius:16px;padding:14px}
-figure:last-child{border-color:#529577}
-b{font-size:18px}code{color:#39705c;font-size:14px}
-canvas{display:block;width:100%;margin:10px 0;border-radius:9px;background:repeating-conic-gradient(#e6ebe6 0 25%, #f5f7f4 0 50%) 0 0/20px 20px;cursor:crosshair}
-figcaption{font-size:14px;color:#425b51}
-#readout{font-size:14px;padding:12px 0;min-height:46px}
-@media(max-width:650px){article{grid-template-columns:1fr}.controls{gap:10px}figure{padding:10px}}
-</style>
-<main>
-<small>CANVAS 2D　/　轮廓实验</small>
-<h1>把伸出去的裁掉，把缺的补回来</h1>
-<p>看右上角的叶尖和左下角的细梗。四幅图共用同一张透明原图，棋盘格表示透明。点一下任意位置，比较同一点的透明度。</p>
-<div class="controls">
-<label>格子宽度 <input id="size" type="range" min="8" max="72" step="4" value="40"><output id="px"></output></label>
-<label>色块不透明度 <input id="opacity" type="range" min="0" max="100" value="72"><output id="pct"></output></label>
-<button id="reset">恢复默认</button>
-</div>
-<article>
-<figure><b>01　原图</b>　<code>artwork</code><canvas width="800" height="440"></canvas><figcaption>原图的 Alpha 通道记录了叶缘、尖端和细梗的形状。</figcaption></figure>
-<figure><b>02　方格拼图</b>　<code>blocks</code><canvas width="800" height="440"></canvas><figcaption>只在格子中心落入叶片时填色。方角会伸出去，细梗容易漏掉。</figcaption></figure>
-<figure><b>03　只裁边</b>　<code>destination-in</code><canvas width="800" height="440"></canvas><figcaption>先画方格，再用原图裁剪。轮廓外干净了，但缺口仍然透明。</figcaption></figure>
-<figure><b>04　补缺并裁边</b>　<code>source-atop</code><canvas width="800" height="440"></canvas><figcaption>先画原图，再叠色块。空缺处露出原图，外轮廓始终和原图一致。</figcaption></figure>
-</article>
-<div id="readout" aria-live="polite"></div>
-<p>把色块不透明度调到 100%。有方格的地方完全显示色块，缺口仍由原图补齐。调到 0% 就能对照原图。</p>
-</main>
-<script>
-const [art, blocks, clipped, filled] = [...document.querySelectorAll('canvas')].map(c => c.getContext('2d', {willReadFrequently:true}))
-const byId = id => document.getElementById(id)
-const size = byId('size'), opacity = byId('opacity')
-const w = art.canvas.width, h = art.canvas.height
-// 用透明画布画一片叶子，便于离线观察细梗和曲线。
-const leaf = new Path2D('M164 327 C195 97 445 128 727 36 C638 160 614 348 367 364 Q234 374 164 327Z')
-const g = art.createLinearGradient(215,84,540,382)
-g.addColorStop(0,'#153f36')
-g.addColorStop(.48,'#248365')
-g.addColorStop(1,'#b8d95c')
-art.fillStyle = g
-art.fill(leaf)
-art.lineCap = 'round'
-art.strokeStyle = '#367652'
-art.lineWidth = 10
-art.stroke(new Path2D('M55 397 Q115 355 174 322'))
-art.save()
-art.clip(leaf)
-art.strokeStyle = '#e3ef9b'
-art.lineWidth = 5
-art.stroke(new Path2D('M150 334 Q489 228 727 36'))
-art.restore()
-const pixels = art.getImageData(0,0,w,h).data
-let point = [90,374]
-function inspect() {
-  const [x,y] = point
-  const values = [art,blocks,clipped,filled].map(ctx => ctx.getImageData(x,y,1,1).data[3])
-  byId('readout').textContent = '坐标 (' + x + ', ' + y + ')　Alpha（0 到 255）　原图 ' + values[0] + '　方格 ' + values[1] + '　只裁边 ' + values[2] + '　补缺并裁边 ' + values[3]
-}
-function draw() {
-  const s = Number(size.value)
-  byId('px').textContent = s + ' px'
-  byId('pct').textContent = opacity.value + '%'
-  blocks.clearRect(0,0,w,h)
-  for (let y=0; y<h; y+=s) for (let x=0; x<w; x+=s) {
-    const cx=x+s/2, cy=y+s/2
-    if (cx>=w || cy>=h) continue
-    const i=4*(cy*w+cx)
-    if (pixels[i+3]<128) continue
-    const shade = ((x/s*7+y/s*13)%5-2)*8
-    const rgb = [0,1,2].map(k => pixels[i+k]+shade)
-    blocks.fillStyle = 'rgb('+rgb.join(',')+')'
-    blocks.fillRect(x,y,s,s)
-  }
-  clipped.save()
-  clipped.clearRect(0,0,w,h)
-  clipped.drawImage(blocks.canvas,0,0)
-  clipped.globalCompositeOperation = 'destination-in'
-  clipped.drawImage(art.canvas,0,0)
-  clipped.restore()
-
-  filled.save()
-  filled.clearRect(0,0,w,h)
-  filled.drawImage(art.canvas,0,0)
-  filled.globalCompositeOperation = 'source-atop'
-  filled.globalAlpha = Number(opacity.value)/100
-  filled.drawImage(blocks.canvas,0,0)
-  filled.restore()
-  inspect()
-}
-for (const canvas of document.querySelectorAll('canvas')) {
-  canvas.onclick = e => {
-    const box = canvas.getBoundingClientRect()
-    point = [Math.min(w-1,Math.floor((e.clientX-box.left)*w/box.width)), Math.min(h-1,Math.floor((e.clientY-box.top)*h/box.height))]
-    inspect()
-  }
-}
-size.oninput = opacity.oninput = draw
-byId('reset').onclick = () => { size.value=40; opacity.value=72; point=[90,374]; draw() }
-draw()
-</script>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>拼图去毛刺实验 · 原图轮廓与方格</title>
+  </head>
+  <body>
+    <main>
+      <small>CANVAS 2D　/　轮廓实验</small>
+      <h1>把伸出去的裁掉，把缺的补回来</h1>
+      <p>
+        看右上角的叶尖和左下角的细梗。四幅图共用同一张透明原图，棋盘格表示透明。点一下任意位置，比较同一点的透明度。
+      </p>
+      <div class="controls">
+        <label>
+          格子宽度
+          <input id="size" type="range" min="8" max="72" step="4" value="40" />
+          <output id="px"></output>
+        </label>
+        <label>
+          色块不透明度
+          <input id="opacity" type="range" min="0" max="100" value="72" />
+          <output id="pct"></output>
+        </label>
+        <button id="reset" type="button">恢复默认</button>
+      </div>
+      <article>
+        <figure>
+          <b>01　原图</b>　<code>artwork</code>
+          <canvas width="800" height="440"></canvas>
+          <figcaption>原图的 Alpha 通道记录了叶缘、尖端和细梗的形状。</figcaption>
+        </figure>
+        <figure>
+          <b>02　方格拼图</b>　<code>blocks</code>
+          <canvas width="800" height="440"></canvas>
+          <figcaption>只在格子中心落入叶片时填色。方角会伸出去，细梗容易漏掉。</figcaption>
+        </figure>
+        <figure>
+          <b>03　只裁边</b>　<code>destination-in</code>
+          <canvas width="800" height="440"></canvas>
+          <figcaption>先画方格，再用原图裁剪。轮廓外干净了，但缺口仍然透明。</figcaption>
+        </figure>
+        <figure>
+          <b>04　补缺并裁边</b>　<code>source-atop</code>
+          <canvas width="800" height="440"></canvas>
+          <figcaption>先画原图，再叠色块。空缺处露出原图，外轮廓始终和原图一致。</figcaption>
+        </figure>
+      </article>
+      <div id="readout" aria-live="polite"></div>
+      <p>
+        把色块不透明度调到 100%。有方格的地方完全显示色块，缺口仍由原图补齐。调到 0% 就能对照原图。
+      </p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>

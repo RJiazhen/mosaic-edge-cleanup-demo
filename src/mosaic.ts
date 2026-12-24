@@ -75,8 +75,9 @@ export const drawClipped = (
 
 /**
  * Composites tiles over the artwork with `source-atop`.
- * Gaps show the original artwork; the outer silhouette matches the artwork alpha.
- * When `rawReveal` > 0, crossfades toward the un-clipped `blocks` mosaic.
+ * At `rawReveal === 0`, gaps show the original artwork and the outer silhouette
+ * matches the artwork alpha. As `rawReveal` rises, the artwork composite fades
+ * out so only un-clipped mosaic tiles remain (no original image in gaps).
  */
 export const drawFilled = (
   filled: CanvasRenderingContext2D,
@@ -85,20 +86,31 @@ export const drawFilled = (
   opacityPercent: number,
   rawReveal = 0,
 ): void => {
-  filled.save()
   filled.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
-  filled.drawImage(artCanvas, 0, 0)
-  filled.globalCompositeOperation = 'source-atop'
-  filled.globalAlpha = opacityPercent / 100
-  filled.drawImage(blocksCanvas, 0, 0)
-  filled.restore()
 
-  if (rawReveal <= 0) {
-    return
+  // Edge-cleaned source-atop layer, faded out as zoom reveals raw tiles.
+  if (rawReveal < 1) {
+    filled.save()
+    filled.drawImage(artCanvas, 0, 0)
+    filled.globalCompositeOperation = 'source-atop'
+    filled.globalAlpha = opacityPercent / 100
+    filled.drawImage(blocksCanvas, 0, 0)
+    filled.restore()
+
+    if (rawReveal > 0) {
+      filled.save()
+      filled.globalCompositeOperation = 'destination-in'
+      filled.fillStyle = `rgba(0,0,0,${1 - rawReveal})`
+      filled.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT)
+      filled.restore()
+    }
   }
 
-  filled.save()
-  filled.globalAlpha = rawReveal
-  filled.drawImage(blocksCanvas, 0, 0)
-  filled.restore()
+  // Un-clipped mosaic tiles fading in; at full reveal artwork is gone.
+  if (rawReveal > 0) {
+    filled.save()
+    filled.globalAlpha = rawReveal
+    filled.drawImage(blocksCanvas, 0, 0)
+    filled.restore()
+  }
 }

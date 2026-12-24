@@ -27,7 +27,7 @@ The app is a Vite + TypeScript SPA with no backend. Production output in `dist/`
 2. Slider / zoom / reset events call `draw`, which:
    - samples tile centers against artwork alpha → `blocks`
    - composites `blocks` ∩ artwork → `clipped` (`destination-in`), then crossfades toward raw `blocks` by zoom
-   - composites artwork then tiles → `filled` (`source-atop` + opacity), then the same zoom-driven raw reveal
+   - composites artwork then tiles → `filled` (`source-atop` + opacity); as zoom rises, fades out that artwork composite and reveals raw `blocks` (no original image at full zoom)
 3. Zoom (slider or wheel over a canvas frame) scales all four canvases around the inspect point via CSS `transform`, while `pointerToCanvasPoint` keeps click mapping accurate through `getBoundingClientRect`.
 4. Canvas-frame clicks update the shared inspect point (and zoom origin); `updateReadout` reads alpha at that point from all four contexts.
 

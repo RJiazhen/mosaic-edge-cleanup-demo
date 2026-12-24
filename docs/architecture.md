@@ -1,0 +1,47 @@
+# Architecture
+
+## Overview
+
+`mosaic-edge-cleanup-demo` is a static Canvas 2D educational demo. It compares four rendering stages for rectangular-tile mosaics: original artwork alpha, center-sampled tiles, `destination-in` clip-only cleanup, and `source-atop` gap-fill + clip.
+
+The app is a Vite + TypeScript SPA with no backend. Production output in `dist/` is deployed to Cloudflare Workers as [Static Assets](https://developers.cloudflare.com/workers/static-assets/) (assets-only Worker, no custom `fetch` handler).
+
+## Modules
+
+| Path | Responsibility |
+|------|----------------|
+| `index.html` | Page shell: Chinese copy, controls, four canvases, readout region |
+| `src/main.ts` | Bootstraps contexts, wires sliders / reset / click-to-inspect, orchestrates redraw |
+| `src/styles.css` | Visual design (layout, controls, checkerboard canvas background) |
+| `src/constants.ts` | Shared canvas size and default control values |
+| `src/dom.ts` | Safe DOM / canvas context helpers |
+| `src/artwork.ts` | Procedural leaf artwork + pixel buffer for alpha sampling |
+| `src/mosaic.ts` | Tile mosaic, `destination-in` clip, and `source-atop` fill composites |
+| `src/inspect.ts` | Click → bitmap coordinate mapping and alpha readout text |
+| `wrangler.jsonc` | Workers name, compatibility date, assets directory (`./dist`) |
+
+## Data flow
+
+1. On load, `drawArtwork` paints the leaf once and captures `ImageData` pixels.
+2. Slider / reset events call `draw`, which:
+   - samples tile centers against artwork alpha → `blocks`
+   - composites `blocks` ∩ artwork → `clipped` (`destination-in`)
+   - composites artwork then tiles → `filled` (`source-atop` + opacity)
+3. Canvas clicks update the shared inspect point; `updateReadout` reads alpha at that point from all four contexts.
+
+## Tech choices
+
+- **Vite + TypeScript + pnpm** — minimal formal frontend toolchain; no framework required for a single-page canvas demo.
+- **Workers Static Assets** — `assets.directory: "./dist"` with no Worker `main`; Wrangler uploads the Vite build. Keeps dependencies smaller than adding `@cloudflare/vite-plugin` for an assets-only site.
+- **Arrow functions** — project convention for all TS/JS declarations.
+
+## Run / build / deploy
+
+```bash
+pnpm install
+pnpm dev          # Vite local server
+pnpm run build    # typecheck + Vite production build → dist/
+pnpm run deploy   # build + wrangler deploy
+```
+
+Git-connected [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/): build command `pnpm run build`, deploy command `npx wrangler deploy` (or `pnpm exec wrangler deploy`).

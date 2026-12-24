@@ -12,3 +12,12 @@ export const DEFAULT_OPACITY = 72
 
 /** Default inspect point [x, y] near the thin stem. */
 export const DEFAULT_POINT: readonly [number, number] = [90, 374]
+
+/** Minimum / default zoom scale (1.0× = no zoom, full edge cleanup). */
+export const DEFAULT_ZOOM = 1
+
+/** Maximum zoom scale; at this level panels 03/04 show the full un-clipped mosaic. */
+export const MAX_ZOOM = 4
+
+/** Zoom slider / wheel step. */
+export const ZOOM_STEP = 0.1

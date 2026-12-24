@@ -11,23 +11,25 @@ The app is a Vite + TypeScript SPA with no backend. Production output in `dist/`
 | Path | Responsibility |
 |------|----------------|
 | `index.html` | Page shell: Chinese copy, controls, four canvases, readout region |
-| `src/main.ts` | Bootstraps contexts, wires sliders / reset / click-to-inspect, orchestrates redraw |
-| `src/styles.css` | Visual design (layout, controls, checkerboard canvas background) |
-| `src/constants.ts` | Shared canvas size and default control values |
+| `src/main.ts` | Bootstraps contexts, wires sliders / zoom / reset / click-to-inspect, orchestrates redraw |
+| `src/styles.css` | Visual design (layout, controls, clipped zoom frames, checkerboard background) |
+| `src/constants.ts` | Shared canvas size, zoom range, and default control values |
 | `src/dom.ts` | Safe DOM / canvas context helpers |
 | `src/artwork.ts` | Procedural leaf artwork + pixel buffer for alpha sampling |
-| `src/mosaic.ts` | Tile mosaic, `destination-in` clip, and `source-atop` fill composites |
+| `src/mosaic.ts` | Tile mosaic, `destination-in` clip, `source-atop` fill, and zoom-driven raw reveal |
+| `src/zoom.ts` | Zoom clamp/snap/format helpers and synced CSS scale transforms |
 | `src/inspect.ts` | Click → bitmap coordinate mapping and alpha readout text |
 | `wrangler.jsonc` | Workers name, compatibility date, assets directory (`./dist`) |
 
 ## Data flow
 
 1. On load, `drawArtwork` paints the leaf once and captures `ImageData` pixels.
-2. Slider / reset events call `draw`, which:
+2. Slider / zoom / reset events call `draw`, which:
    - samples tile centers against artwork alpha → `blocks`
-   - composites `blocks` ∩ artwork → `clipped` (`destination-in`)
-   - composites artwork then tiles → `filled` (`source-atop` + opacity)
-3. Canvas clicks update the shared inspect point; `updateReadout` reads alpha at that point from all four contexts.
+   - composites `blocks` ∩ artwork → `clipped` (`destination-in`), then crossfades toward raw `blocks` by zoom
+   - composites artwork then tiles → `filled` (`source-atop` + opacity), then the same zoom-driven raw reveal
+3. Zoom (slider or wheel over a canvas frame) scales all four canvases around the inspect point via CSS `transform`, while `pointerToCanvasPoint` keeps click mapping accurate through `getBoundingClientRect`.
+4. Canvas-frame clicks update the shared inspect point (and zoom origin); `updateReadout` reads alpha at that point from all four contexts.
 
 ## Tech choices
 

@@ -27,7 +27,7 @@ figcaption{font-size:14px;color:#425b51}
 <h1>把伸出去的裁掉，把缺的补回来</h1>
 <p>看右上角的叶尖和左下角的细梗。四幅图共用同一张透明原图，棋盘格表示透明。点一下任意位置，比较同一点的透明度。</p>
 <div class="controls">
-<label>格子宽度 <input id="size" type="range" min="8" max="72" step="4" value="40"><output id="px"></output></label>
+<label>格子宽度 <input id="size" type="range" min="8" max="72" step="4" value="8"><output id="px"></output></label>
 <label>色块不透明度 <input id="opacity" type="range" min="0" max="100" value="72"><output id="pct"></output></label>
 <button id="reset">恢复默认</button>
 </div>
@@ -109,7 +109,7 @@ for (const canvas of document.querySelectorAll('canvas')) {
   }
 }
 size.oninput = opacity.oninput = draw
-byId('reset').onclick = () => { size.value=40; opacity.value=72; point=[90,374]; draw() }
+byId('reset').onclick = () => { size.value=8; opacity.value=72; point=[90,374]; draw() }
 draw()
 </script>
 </html>

@@ -2,7 +2,7 @@
 
 ## Overview
 
-`mosaic-edge-cleanup-demo` is a static Canvas 2D educational demo. It compares four rendering stages for rectangular-tile mosaics: original artwork alpha, center-sampled tiles, `destination-in` clip-only cleanup, and `source-atop` gap-fill + clip.
+`mosaic-edge-cleanup-demo` is a static Canvas 2D educational demo. It compares four rendering stages for rectangular-tile mosaics: original artwork alpha, majority-opaque block-averaged tiles, `destination-in` clip-only cleanup, and `source-atop` gap-fill + clip.
 
 The app is a Vite + TypeScript SPA with no backend. Production output in `dist/` is deployed to Cloudflare Workers as [Static Assets](https://developers.cloudflare.com/workers/static-assets/) (assets-only Worker, no custom `fetch` handler).
 
@@ -16,7 +16,7 @@ The app is a Vite + TypeScript SPA with no backend. Production output in `dist/`
 | `src/constants.ts` | Shared canvas size, zoom range, and default control values |
 | `src/dom.ts` | Safe DOM / canvas context helpers |
 | `src/artwork.ts` | Procedural leaf artwork + pixel buffer for alpha sampling |
-| `src/mosaic.ts` | Tile mosaic, `destination-in` clip, `source-atop` fill, and zoom-driven raw reveal |
+| `src/mosaic.ts` | Block color sampling, tile draw, `destination-in` clip, `source-atop` fill, zoom-driven raw reveal |
 | `src/zoom.ts` | Zoom clamp/snap/format helpers and synced CSS scale transforms |
 | `src/inspect.ts` | Click → bitmap coordinate mapping and alpha readout text |
 | `wrangler.jsonc` | Workers name, compatibility date, assets directory (`./dist`), and an empty `previews` block for branch Preview deploys |
@@ -25,9 +25,9 @@ The app is a Vite + TypeScript SPA with no backend. Production output in `dist/`
 
 1. On load, `drawArtwork` paints the leaf once and captures `ImageData` pixels.
 2. Slider / zoom / reset events call `draw`, which:
-   - samples tile centers against artwork alpha → `blocks`
+   - `sampleBlockColors` → average RGB per tile (null when opaque pixels are under half) → `drawBlocks`
    - composites `blocks` ∩ artwork → `clipped` (`destination-in`), then crossfades toward raw `blocks` by zoom
-   - composites artwork then tiles → `filled` (`source-atop` + opacity); as zoom rises, fades out that artwork composite and reveals raw `blocks` (no original image at full zoom)
+   - composites artwork then tiles → `filled` (`source-atop`); as zoom rises, fades out that artwork composite and reveals raw `blocks` (no original image at full zoom)
 3. Zoom (slider or wheel over a canvas frame) scales all four canvases around the inspect point via CSS `transform`, while `pointerToCanvasPoint` keeps click mapping accurate through `getBoundingClientRect`.
 4. Canvas-frame clicks update the shared inspect point (and zoom origin); `updateReadout` reads alpha at that point from all four contexts.
 

@@ -3,7 +3,6 @@ import { drawArtwork } from './artwork.ts'
 import {
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
-  DEFAULT_OPACITY,
   DEFAULT_POINT,
   DEFAULT_TILE_SIZE,
   DEFAULT_ZOOM,
@@ -11,7 +10,13 @@ import {
 } from './constants.ts'
 import { getCanvasContexts, requireElementById } from './dom.ts'
 import { pointerToCanvasPoint, updateReadout } from './inspect.ts'
-import { drawBlocks, drawClipped, drawFilled, rawRevealFromZoom } from './mosaic.ts'
+import {
+  drawBlocks,
+  drawClipped,
+  drawFilled,
+  rawRevealFromZoom,
+  sampleBlockColors,
+} from './mosaic.ts'
 import {
   applyCanvasZoom,
   clampZoom,
@@ -28,10 +33,8 @@ if (!art || !blocks || !clipped || !filled) {
 const canvases = [...document.querySelectorAll('canvas')] as HTMLCanvasElement[]
 const frames = [...document.querySelectorAll('.canvas-frame')] as HTMLElement[]
 const sizeInput = requireElementById<HTMLInputElement>('size')
-const opacityInput = requireElementById<HTMLInputElement>('opacity')
 const zoomInput = requireElementById<HTMLInputElement>('zoom')
 const pxOutput = requireElementById<HTMLOutputElement>('px')
-const pctOutput = requireElementById<HTMLOutputElement>('pct')
 const zoomOutput = requireElementById<HTMLOutputElement>('zoomOut')
 const resetButton = requireElementById<HTMLButtonElement>('reset')
 const readout = requireElementById<HTMLElement>('readout')
@@ -41,14 +44,14 @@ let point: [number, number] = [...DEFAULT_POINT]
 let zoom = DEFAULT_ZOOM
 
 /**
- * Refreshes the alpha readout for the current inspect point.
+ * 刷新当前检查点的 Alpha 读数。
  */
 const inspect = (): void => {
   updateReadout(readout, [art, blocks, clipped, filled], point)
 }
 
 /**
- * Syncs the zoom slider, readout, and CSS transforms with the current zoom state.
+ * 同步缩放滑块、读数与各画布的 CSS 变换。
  */
 const syncZoomUi = (): void => {
   zoomInput.value = String(zoom)
@@ -57,23 +60,23 @@ const syncZoomUi = (): void => {
 }
 
 /**
- * Redraws the mosaic, clipped, and filled canvases from the current controls.
+ * 按当前控件重绘方格、裁切与补缺画布。
  */
 const draw = (): void => {
   const tileSize = Number(sizeInput.value)
   const rawReveal = rawRevealFromZoom(zoom, MAX_ZOOM, DEFAULT_ZOOM)
   pxOutput.textContent = `${tileSize} px`
-  pctOutput.textContent = `${opacityInput.value}%`
   zoomOutput.textContent = formatZoom(zoom)
 
-  drawBlocks(blocks, pixels, tileSize)
+  const colorGrid = sampleBlockColors(pixels, CANVAS_WIDTH, CANVAS_HEIGHT, tileSize)
+  drawBlocks(blocks, colorGrid, tileSize)
   drawClipped(clipped, blocks.canvas, art.canvas, rawReveal)
-  drawFilled(filled, art.canvas, blocks.canvas, Number(opacityInput.value), rawReveal)
+  drawFilled(filled, blocks.canvas, art.canvas, rawReveal)
   inspect()
 }
 
 /**
- * Sets zoom, updates UI, and redraws panels that depend on the cleanup reveal.
+ * 设置缩放，更新 UI，并重绘依赖露出程度的面板。
  */
 const setZoom = (nextZoom: number): void => {
   zoom = snapZoom(clampZoom(nextZoom))
@@ -82,7 +85,7 @@ const setZoom = (nextZoom: number): void => {
 }
 
 /**
- * Resolves the canvas inside a viewport frame for coordinate mapping.
+ * 从视口框架中取出画布，供坐标换算。
  */
 const canvasInFrame = (frame: HTMLElement): HTMLCanvasElement => {
   const canvas = frame.querySelector('canvas')
@@ -93,7 +96,7 @@ const canvasInFrame = (frame: HTMLElement): HTMLCanvasElement => {
 }
 
 /**
- * Updates the inspect point from a click in a canvas frame and refreshes zoom origin.
+ * 根据框架内点击更新检查点，并刷新缩放原点。
  */
 const onFrameClick = (event: MouseEvent): void => {
   const frame = event.currentTarget as HTMLElement
@@ -104,7 +107,7 @@ const onFrameClick = (event: MouseEvent): void => {
 }
 
 /**
- * Zooms with the mouse wheel over a canvas frame without scrolling the page.
+ * 在画布框架上滚轮缩放，并阻止页面滚动。
  */
 const onFrameWheel = (event: WheelEvent): void => {
   event.preventDefault()
@@ -116,11 +119,10 @@ const onFrameWheel = (event: WheelEvent): void => {
 }
 
 /**
- * Restores default slider values, zoom, and the default inspect point, then redraws.
+ * 恢复默认格子宽度、缩放与检查点，然后重绘。
  */
 const onReset = (): void => {
   sizeInput.value = String(DEFAULT_TILE_SIZE)
-  opacityInput.value = String(DEFAULT_OPACITY)
   zoom = DEFAULT_ZOOM
   point = [...DEFAULT_POINT]
   syncZoomUi()
@@ -128,7 +130,7 @@ const onReset = (): void => {
 }
 
 /**
- * Reads zoom from the range input and redraws.
+ * 从滑块读取缩放并重绘。
  */
 const onZoomInput = (): void => {
   setZoom(Number(zoomInput.value))
@@ -140,7 +142,6 @@ for (const frame of frames) {
 }
 
 sizeInput.addEventListener('input', draw)
-opacityInput.addEventListener('input', draw)
 zoomInput.addEventListener('input', onZoomInput)
 resetButton.addEventListener('click', onReset)
 

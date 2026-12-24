@@ -7,16 +7,16 @@ Originally built as a companion demo for the poster-wall mosaic in [miku-concert
 ## What It Demonstrates
 
 1. **Artwork (`artwork`)** — A procedural leaf with a transparent background, curved blade, sharp tip, and thin stem.
-2. **Tile Mosaic (`blocks`)** — Rectangular tiles filled whenever a tile's center lands inside the leaf, showing protruding corners at the tip and missing pixels along the thin stem.
+2. **Tile Mosaic (`blocks`)** — Rectangular tiles filled when a block's opaque-pixel majority passes the threshold, using that block's average RGB (no shade jitter). Shows protruding corners at the tip and missing pixels along the thin stem.
 3. **Clip Only (`destination-in`)** — Clips protruding corners cleanly against the artwork's alpha, but leaves gaps where no tile landed. Scaling up crossfades toward the raw un-clipped mosaic.
 4. **Fill Gaps & Clip (`source-atop`)** — Draws the artwork underneath and composites the tiles on top with `source-atop`, preserving the exact outer silhouette while filling missing gaps with the original artwork. Scaling up fades out the original artwork so only the un-clipped tile pattern remains.
 
 ## Controls
 
-- Adjust **格子宽度** (tile width), **色块不透明度** (tile opacity), and **缩放** (zoom, `1.0×`–`4.0×`).
+- Adjust **格子宽度** (tile width) and **缩放** (zoom, `1.0×`–`4.0×`).
 - Scroll the mouse wheel over any canvas to zoom (page scroll is prevented while the pointer is over a canvas).
 - Click anywhere on any of the four canvases to compare the alpha value (`0–255`) at that exact coordinate; zoom is anchored on the inspect point.
-- Use **恢复默认** to reset sliders, zoom, and the inspect point.
+- Use **恢复默认** to reset tile size, zoom, and the inspect point.
 
 ## Local development
 

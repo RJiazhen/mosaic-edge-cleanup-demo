@@ -20,11 +20,6 @@
           <output id="px"></output>
         </label>
         <label>
-          色块不透明度
-          <input id="opacity" type="range" min="0" max="100" value="72" />
-          <output id="pct"></output>
-        </label>
-        <label>
           缩放
           <input id="zoom" type="range" min="1" max="4" step="0.1" value="1" />
           <output id="zoomOut"></output>
@@ -44,7 +39,9 @@
           <div class="canvas-frame">
             <canvas width="800" height="440"></canvas>
           </div>
-          <figcaption>只在格子中心落入叶片时填色。方角会伸出去，细梗容易漏掉。</figcaption>
+          <figcaption>
+            格子内不透明像素过半则取平均色填格。方角会伸出去，细梗容易漏掉。
+          </figcaption>
         </figure>
         <figure>
           <b>03　只裁边</b>　<code>destination-in</code>
@@ -67,8 +64,7 @@
       </article>
       <div id="readout" aria-live="polite"></div>
       <p>
-        把色块不透明度调到 100%。有方格的地方完全显示色块，缺口仍由原图补齐。调到 0%
-        就能对照原图。滚轮或「缩放」滑块可同步放大四幅图。
+        04 在 1.0× 时缺口由原图补齐；放大后原图淡出，只留未裁边的方格。滚轮或「缩放」滑块可同步放大四幅图。
       </p>
     </main>
     <script type="module" src="/src/main.ts"></script>

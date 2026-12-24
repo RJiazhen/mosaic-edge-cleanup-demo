@@ -19,7 +19,7 @@ The app is a Vite + TypeScript SPA with no backend. Production output in `dist/`
 | `src/mosaic.ts` | Tile mosaic, `destination-in` clip, `source-atop` fill, and zoom-driven raw reveal |
 | `src/zoom.ts` | Zoom clamp/snap/format helpers and synced CSS scale transforms |
 | `src/inspect.ts` | Click → bitmap coordinate mapping and alpha readout text |
-| `wrangler.jsonc` | Workers name, compatibility date, assets directory (`./dist`) |
+| `wrangler.jsonc` | Workers name, compatibility date, assets directory (`./dist`), empty `previews` for `wrangler preview` |
 
 ## Data flow
 
